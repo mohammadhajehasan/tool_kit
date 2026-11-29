@@ -49,9 +49,12 @@ class MainWindow(QMainWindow):
         except Exception:
             pass
         self._resolved = None
+        self._current_row = None
         self._apply_style()
 
         self._build_ui()
+        # بعد بناء الواجهة، نحدد الصف الحالي من الشريط الجانبي
+        self._current_row = self._tool_rows.get("compress")
         self._install_shortcuts()
 
     def _load_icon(self):
@@ -319,6 +322,11 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(sidebar_container)
         root_layout.addWidget(content_area, 1)
 
+        # تفعيل القفل افتراضياً للميزات الحساسة
+        from core.password_lock import set_locked, LOCKED_FEATURES
+        for feature in LOCKED_FEATURES:
+            set_locked(feature, True)
+
         self.sidebar.setCurrentRow(self._tool_rows["compress"])
         self._update_theme_btn()
         # ترجمة كل النصوص الثابتة في التبويبات المبنية بالعربية
@@ -387,9 +395,27 @@ class MainWindow(QMainWindow):
     # ---------- التنقل ----------
     def _on_sidebar_changed(self, row):
         """ينتقل إلى التبويب المرتبط بالصف — صفوف الأقسام (بلا مفتاح) تُتجاهل."""
+        self._current_row = row
         item = self.sidebar.item(row)
         key = item.data(Qt.UserRole) if item else None
         if key and key in self._tab_index:
+            # فحص القفل للميزات المحمية قبل السماح بالدخول
+            if key in ("ocr", "ai"):
+                from ui.password_dialog import request_unlock
+                from core.password_lock import is_locked
+                feature_name = {"ocr": "التعرف الضوئي (OCR)", "ai": "المساعد الذكي"}[key]
+                if is_locked(key):
+                    result = request_unlock(key, feature_name=feature_name, parent=self)
+                    if result == "locked_out":
+                        # إعادة إلى صفحة ضغط الملفات بعد نفاد المحاولات
+                        self.sidebar.setCurrentRow(self._tool_rows["compress"])
+                        return
+                    if not result:
+                        # تم الإلغاء — إعادة التحديد السابق
+                        self.sidebar.blockSignals(True)
+                        self.sidebar.setCurrentRow(self._current_row or self._tool_rows["compress"])
+                        self.sidebar.blockSignals(False)
+                        return
             self.stack.setCurrentIndex(self._tab_index[key])
 
     def closeEvent(self, event):

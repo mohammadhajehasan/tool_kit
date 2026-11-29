@@ -207,8 +207,11 @@ def _compress_with_ghostscript(input_path: str, output_path: str, level: str,
     if progress_callback:
         progress_callback()
 
+    _sub_kwargs = dict(check=True, capture_output=True, text=True, timeout=600)
+    if os.name == "nt":
+        _sub_kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=600)
+        subprocess.run(cmd, **_sub_kwargs)
     except subprocess.CalledProcessError as e:
         raise CompressError(f"فشل الضغط عبر Ghostscript: {e.stderr}") from e
     except subprocess.TimeoutExpired as e:

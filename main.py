@@ -242,10 +242,17 @@ def run_cli(argv: list[str]) -> int:
 def restart_app():
     """يعيد تشغيل التطبيق (بعد تغيير اللغة مثلاً)."""
     import subprocess
-    if getattr(sys, "frozen", False):
-        subprocess.Popen([sys.executable])
-    else:
-        subprocess.Popen([sys.executable, os.path.abspath(__file__)])
+    import sys as _sys
+    kwargs = {}
+    if _sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    try:
+        if getattr(sys, "frozen", False):
+            subprocess.Popen([sys.executable], **kwargs)
+        else:
+            subprocess.Popen([_sys.executable, os.path.abspath(__file__)], **kwargs)
+    except Exception:
+        pass
     from PySide6.QtWidgets import QApplication
     QApplication.instance().quit()
 

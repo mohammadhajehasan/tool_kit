@@ -5,7 +5,7 @@
 ![Build](https://github.com/mohammadhajehasan/tool_kit/actions/workflows/build.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![PySide6](https://img.shields.io/badge/PySide6-6.11-green)
-![Release](https://img.shields.io/badge/Release-v2.1.4-8B5CF6)
+![Release](https://img.shields.io/badge/Release-v2.1.5-8B5CF6)
 ![License](https://img.shields.io/badge/License-AGPLv3-blueviolet)
 
 ## 🖼️ لقطات الشاشة
@@ -51,7 +51,7 @@
 | 🤖 **مساعد ذكي** | تلخيص وأسئلة محلياً عبر Ollama أو API اختياري + استخراج تلقائي للمستندات الممسوحة عبر Unlimited-OCR |
 | 📦 **فك ضغط الأرشيفات** | ZIP/TAR/7z/RAR مع حماية Zip-Slip وإصلاح أسماء الملفات العربية المشوهة |
 
-## 🆕 ما الجديد في v2.1.4
+## 🆕 ما الجديد في v2.1.5
 
 - **🗜️ مستوى ضغط Ultra جديد** — خيار رابع في تبويب الضغط و `--level ultra` في CLI. يُجبر تقليل دقة الصور إلى **50 DPI** (عتبة منخفضة + جودة JPEG 35) بدل انتظار تجاوز العتبة، ما يضغط الصور المحوّلة 1:1 التي كانت تُتخطى سابقاً.
 - **شراكة Ghostscript** — مع Ultra يستخدم Ghostscript `/screen` مع `-dColorImageDownsampleThreshold=1.0`؛ في ملف اختبار (13.11MB، 4 صفحات صور) أعطى **67.7%** تقليص مقابل 48.8% مع PyMuPDF و38.6% مع المستوى الشديد، و0% مع بقية المستويات.
@@ -225,7 +225,7 @@ python -m PyInstaller PDF_Toolbox.spec --noconfirm --clean
 
 # أو مثبّت ويندوز (يتطلب Inno Setup 6)
 ISCC.exe installer\PDF_Toolbox.iss
-# الناتج: dist/installer/PDF_Toolbox_Setup_v2.1.4.exe
+# الناتج: dist/installer/PDF_Toolbox_Setup_v2.1.5.exe
 ```
 
 ## 🏗️ البنية

@@ -10,6 +10,8 @@ from ui.widgets import DropZone, Worker, CancellationToken
 from ui.styles import chart_colors
 from ui.toast import show_toast
 from ui.i18n import tr_text, tr_fmt
+from ui.password_dialog import request_unlock
+from core.password_lock import is_locked
 from core.compress import compress_pdf, estimate_size, format_size, ghostscript_available
 from core.history import record
 
@@ -315,6 +317,15 @@ class CompressTab(QWidget):
 
         level = self._selected_level()
         use_gs = self.gs_check.isChecked()
+
+        # فحص قفل Ghostscript إن كان الخيار مفعلاً
+        if use_gs and is_locked("gs"):
+            from ui.password_dialog import request_unlock
+            result = request_unlock("gs", feature_name="ضغط Ghostscript", parent=self)
+            if result == "locked_out":
+                return
+            if not result:
+                return
 
         suggested_name = os.path.splitext(os.path.basename(self.selected_file))[0] + tr_text("_مضغوط.pdf")
         output_path, _ = QFileDialog.getSaveFileName(

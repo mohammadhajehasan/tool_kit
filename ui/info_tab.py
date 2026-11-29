@@ -130,6 +130,27 @@ class InfoTab(QWidget):
              "call is a silent update check at startup."),
         ))
 
+        # بطاقة الميزات الجديدة
+        layout.addWidget(AboutCard(
+            "✨",
+            "الميزات المضافة حديثاً" if ar else "Recently Added Features",
+            ("🗜️ مستويات الضغط: خفيف، موصى به، شديد، وأقصى (Ultra) — Ultra يضغط "
+             "الصور إلى 50 DPI لأصغر حجم ممكن.\n"
+             "🦙 Unlimited-OCR محلي عبر Ollama — يعمل بدون إنترنت بعد تنزيل النموذج مرة واحدة.\n"
+             "🖥️ خادم SGLang/vLLM عن بُعد لنموذج Unlimited-OCR-2.\n"
+             "🗜️ Ghostscript مضمّن داخل التطبيق — لا يحتاج تثبيت منفصل.\n"
+             "🔐 قفل الميزات بكلمة مرور — حماية تبويبات OCR، المساعد الذكي، وضغط Ghostscript.\n"
+             "🤖 المساعد الذكي — تلخيص وأسئلة محلياً عبر Ollama أو API."
+             if ar else
+             "🗜️ Compression levels: Light, Recommended, Extreme, and Ultra — Ultra forces "
+             "downsampling to 50 DPI for the smallest size.\n"
+             "🦙 Unlimited-OCR local via Ollama — works offline after downloading the model once.\n"
+             "🖥️ Remote SGLang/vLLM server for Unlimited-OCR-2 model.\n"
+             "🗜️ Ghostscript bundled inside the app — no separate installation needed.\n"
+             "🔐 Feature lock with password — protects OCR tab, AI Assistant tab, and Ghostscript compression.\n"
+             "🤖 AI Assistant — local summarization and Q&A via Ollama or API."),
+        ))
+
         # بطاقة الإصدار + فحص التحديث
         version_card = QFrame()
         version_card.setObjectName("aboutCard")
