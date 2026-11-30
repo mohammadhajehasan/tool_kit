@@ -1,4 +1,4 @@
-"""نافذة إدخال كلمة المرور لفتح الميزات المقفلة."""
+"""نافذة إدخال كلمة المرور لفتح الميزات المقفلة (كلمة المرور ثابتة)."""
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
@@ -7,7 +7,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 
-from core.password_lock import try_unlock, is_locked, MAX_ATTEMPTS
+from core.password_lock import try_unlock
+from ui import i18n
+from ui.i18n import tr_text
 
 
 class PasswordDialog(QDialog):
@@ -21,7 +23,7 @@ class PasswordDialog(QDialog):
         self._build_ui()
 
     def _build_ui(self):
-        self.setWindowTitle("طلب كلمة مرور")
+        self.setWindowTitle(tr_text("طلب كلمة مرور"))
         self.setModal(True)
         self.setFixedWidth(420)
         self.setWindowFlags(Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
@@ -37,14 +39,17 @@ class PasswordDialog(QDialog):
         wlayout.setContentsMargins(12, 10, 12, 10)
         wlayout.setSpacing(6)
 
-        title = QLabel("🔒 ميزة مقفلة")
+        title = QLabel(tr_text("🔒 ميزة مقفلة"))
         title.setObjectName("lockTitle")
         wlayout.addWidget(title)
 
-        msg = QLabel(
-            f"ميزة <b>{self.feature_name}</b> مقفلة بكلمة مرور.\n"
-            "يُرجى إدخال كلمة المرور للمتابعة."
-        )
+        if i18n.lang() == "en":
+            text = (f"The <b>{self.feature_name}</b> feature is locked with a password.\n"
+                    "Enter the password to continue.")
+        else:
+            text = (f"ميزة <b>{self.feature_name}</b> مقفلة بكلمة مرور.\n"
+                    "يُرجى إدخال كلمة المرور للمتابعة.")
+        msg = QLabel(text)
         msg.setObjectName("lockMsg")
         msg.setWordWrap(True)
         wlayout.addWidget(msg)
@@ -53,20 +58,20 @@ class PasswordDialog(QDialog):
         # حقل الإدخال
         self.input = QLineEdit()
         self.input.setEchoMode(QLineEdit.Password)
-        self.input.setPlaceholderText("أدخل كلمة المرور هنا…")
+        self.input.setPlaceholderText(tr_text("أدخل كلمة المرور هنا…"))
         self.input.returnPressed.connect(self._try_unlock)
         layout.addWidget(self.input)
 
-        # زر التأكيد
+        # زر التأكيد فقط (كلمة المرور ثابتة)
         btn_row = QHBoxLayout()
-        self.btn_unlock = QPushButton("تأكيد")
+        self.btn_unlock = QPushButton(tr_text("تأكيد"))
         self.btn_unlock.setObjectName("lockUnlockBtn")
         self.btn_unlock.clicked.connect(self._try_unlock)
         btn_row.addStretch(1)
         btn_row.addWidget(self.btn_unlock)
         layout.addLayout(btn_row)
 
-        # رسالة 상태
+        # رسالة الحالة
         self.status = QLabel("")
         self.status.setObjectName("lockStatus")
         self.status.setWordWrap(True)
@@ -75,7 +80,7 @@ class PasswordDialog(QDialog):
     def _try_unlock(self):
         password = self.input.text().strip()
         if not password:
-            self.status.setText("يُرجى إدخال كلمة المرور.")
+            self.status.setText(tr_text("يُرجى إدخال كلمة المرور."))
             self.status.setObjectName("lockError")
             self.status.style().unpolish(self.status)
             self.status.style().polish(self.status)
@@ -90,26 +95,27 @@ class PasswordDialog(QDialog):
             self.input.setFocus()
             attempts = result.attempts_remaining
             if result.locked and attempts <= 0:
-                self.status.setText(result.message)
+                self.status.setText(tr_text(result.message))
                 self.status.setObjectName("lockError")
                 self.status.style().unpolish(self.status)
                 self.status.style().polish(self.status)
-                # إغلاق تلقائي بعد إشعار user
+                # إغلاق تلقائي بعد إشعار المستخدم
                 QMessageBox.warning(
-                    self, "فشل القفل",
-                    result.message + "\nسيتم إرجاعك إلى الصفحة الرئيسية.",
+                    self, tr_text("فشل القفل"),
+                    tr_text(result.message) + "\n" + tr_text("سيتم إرجاعك إلى الصفحة الرئيسية."),
                 )
                 self.reject_with_lockout = True
                 self.done(2)  # رمز خاص للإغلاق بسبب نفاد المحاولات
             else:
-                self.status.setText(result.message)
+                self.status.setText(tr_text(result.message))
                 self.status.setObjectName("lockError")
                 self.status.style().unpolish(self.status)
                 self.status.style().polish(self.status)
 
 
 def request_unlock(feature: str, feature_name: str = "", parent=None):
-    """يُظهر نافذة كلمة مرور ويعيد True إن تم الفتح، False إن رُفض/ألغي."""
+    """يُظهر نافذة كلمة مرور ويعيد True إن تم الفتح، False إن رُفض/ألغي،
+    أو "locked_out" عند نفاد المحاولات."""
     dlg = PasswordDialog(feature, parent=parent, feature_name=feature_name)
     result = dlg.exec()
     if result == 2:

@@ -104,6 +104,7 @@ class MergeTab(QWidget):
         self.worker.start()
 
     def _on_success(self, output_path, count):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusSuccess")
@@ -114,6 +115,7 @@ class MergeTab(QWidget):
         self.style().polish(self.status_label)
 
     def _on_failure(self, error_msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusError")

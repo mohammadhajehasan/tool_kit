@@ -121,6 +121,7 @@ class StampTab(QWidget):
         self.num_mode.addItem("Page 1 of 10", "page_of_en")
         self.num_mode.addItem("1", "x")
         self.num_mode.addItem("- 1 -", "dash")
+        self.num_mode.addItem("بدون ترقيم", "none")
         opts2.addWidget(self.num_mode)
 
         opts2.addWidget(QLabel("الموضع"))
@@ -207,24 +208,42 @@ class StampTab(QWidget):
         else:
             src = self.src_path
 
-        # 2) الترقيم (دائماً — الصيغة الافتراضية مفيدة)
+        mode = self.num_mode.currentData()
         out = stem + tr_text("_نهائي.pdf")
-        add_page_numbers(src, out, mode=self.num_mode.currentData(),
+        if mode == "none":
+            # بلا ترقيم: انسخ الناتج (أو الملف الأصلي) كما هو
+            import shutil
+            if src != self.src_path:
+                shutil.copyfile(src, out)
+            else:
+                shutil.copyfile(self.src_path, out)
+            if src != self.src_path:
+                try:
+                    os.unlink(tmp)
+                except Exception:
+                    pass
+            return {"out": out, "watermark": bool(apply_wm), "numbered": False}
+
+        # 2) الترقيم (دائماً — الصيغة الافتراضية مفيدة)
+        add_page_numbers(src, out, mode=mode,
                          position=self.num_pos.currentData())
         if src != self.src_path:
             try:
                 os.unlink(tmp)
             except Exception:
                 pass
-        return {"out": out, "watermark": bool(apply_wm)}
+        return {"out": out, "watermark": bool(apply_wm), "numbered": True}
 
     def _on_done(self, result):
         self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         msg = tr_text("✅ تم التطبيق")
-        if result["watermark"]:
+        numbered = result.get("numbered", True)
+        if result["watermark"] and numbered:
             msg += tr_text(" (علامة مائية + ترقيم)")
+        elif result["watermark"]:
+            msg += tr_text(" (علامة مائية)")
         else:
             msg += tr_text(" (ترقيم)")
         show_toast(self, msg, "info")

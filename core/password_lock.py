@@ -1,13 +1,13 @@
-"""نظام قفل الميزات بكلمة مرور — يحمي التبويبات والميزات الحساسة.
+"""نظام قفل الميزات بكلمة مرور ثابتة — يحمي التبويبات والميزات الحساسة.
 
-كلمة المرور الافتراضية: abfahmad123
-تُحفظ محاولات الفشل في memory فقط (تُمسح عند إغلاق التطبيق).
+كلمة المرور ثابتة: abfahmad123، ولا يمكن تغييرها من داخل التطبيق.
+تُحفظ محاولات الفشل في الذاكرة فقط (تُمسح عند إغلاق التطبيق).
 """
 from __future__ import annotations
 
-import os
+import hmac
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 DEFAULT_PASSWORD = "abfahmad123"
 MAX_ATTEMPTS = 3
@@ -23,6 +23,14 @@ _lock_state: dict[str, bool] = {}
 _lock_lock = threading.Lock()
 _failed_attempts: dict[str, int] = {}
 
+
+def verify_password(password: str) -> bool:
+    """يتحقق من كلمة المرور الثابتة فقط."""
+    return hmac.compare_digest(
+        (password or "").encode("utf-8"), DEFAULT_PASSWORD.encode("utf-8"))
+
+
+# ---------- حالة القفل ----------
 
 def set_locked(feature: str, locked: bool) -> None:
     with _lock_lock:
@@ -56,11 +64,6 @@ def get_attempts(feature: str) -> int:
         return _failed_attempts.get(feature, 0)
 
 
-def verify_password(password: str) -> bool:
-    """التحقق من كلمة المرور."""
-    return password == DEFAULT_PASSWORD
-
-
 @dataclass
 class LockResult:
     allowed: bool
@@ -76,7 +79,7 @@ def try_unlock(feature: str, password: str) -> LockResult:
 
     if verify_password(password):
         reset_attempts(feature)
-        set_locked(feature, False)  # effettivamente فتح القفل
+        set_locked(feature, False)  # فتح القفل لهذه الجلسة
         return LockResult(allowed=True, message="تم فتح القفل بنجاح", locked=False)
 
     attempts = record_failed_attempt(feature)

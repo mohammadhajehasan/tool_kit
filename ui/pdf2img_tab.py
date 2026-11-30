@@ -67,7 +67,7 @@ class Pdf2ImgTab(QWidget):
         opts.addWidget(QLabel("الصفحات"))
         self.pages_edit = QLineEdit()
         self.pages_edit.setPlaceholderText("مثال: 1-3,5 (فارغ = كل الصفحات)")
-        self.pages_edit.setMaximumWidth(200)
+        self.pages_edit.setMaximumWidth(280)
         opts.addWidget(self.pages_edit, 1)
         layout.addLayout(opts)
 

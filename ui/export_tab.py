@@ -126,6 +126,7 @@ class ExportTab(QWidget):
         self.worker.start()
 
     def _done(self, ok, msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.cancel_btn.setEnabled(False)

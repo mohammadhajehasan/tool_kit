@@ -216,10 +216,10 @@ class CompressTab(QWidget):
             )
         else:
             self.gs_check.setEnabled(False)
-            self.gs_check.setToolTip(
+            self.gs_check.setToolTip(tr_text(
                 "Ghostscript غير متاح على هذا الجهاز.\n"
                 "سيتم استخدام PyMuPDF للضغط (فعّال أيضاً)."
-            )
+            ))
         layout.addWidget(self.gs_check)
 
         run_layout = QHBoxLayout()
@@ -312,7 +312,7 @@ class CompressTab(QWidget):
         self.style().polish(self.status_label)
 
     def _run_compress(self):
-        if not self.selected_file:
+        if not self.selected_file or self.worker:
             return
 
         level = self._selected_level()
@@ -321,7 +321,7 @@ class CompressTab(QWidget):
         # فحص قفل Ghostscript إن كان الخيار مفعلاً
         if use_gs and is_locked("gs"):
             from ui.password_dialog import request_unlock
-            result = request_unlock("gs", feature_name="ضغط Ghostscript", parent=self)
+            result = request_unlock("gs", feature_name=tr_text("ضغط Ghostscript"), parent=self)
             if result == "locked_out":
                 return
             if not result:
@@ -353,6 +353,7 @@ class CompressTab(QWidget):
         self.worker.start()
 
     def _on_success(self, result, output_path):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.cancel_btn.setEnabled(False)
@@ -390,6 +391,7 @@ class CompressTab(QWidget):
             pass
 
     def _on_failure(self, error_msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.cancel_btn.setEnabled(False)

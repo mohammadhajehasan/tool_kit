@@ -31,15 +31,15 @@ class AiTab(QWidget):
 
     def _load_api_key(self) -> str:
         try:
-            from core import app_settings
-            return app_settings.load().get("ai_api_key", "")
+            from core import app_settings, secret_store
+            return secret_store.unprotect(app_settings.load().get("ai_api_key", ""))
         except Exception:
             return ""
 
     def _save_api_key(self, key: str):
         try:
-            from core import app_settings
-            app_settings.save({"ai_api_key": key})
+            from core import app_settings, secret_store
+            app_settings.save({"ai_api_key": secret_store.protect(key)})
         except Exception:
             pass
 
@@ -106,7 +106,7 @@ class AiTab(QWidget):
 
         self.api_key = QLineEdit()
         self.api_key.setEchoMode(QLineEdit.Password)
-        self.api_key.setPlaceholderText("مفتاح API (اختياري — يُحفظ محلياً)")
+        self.api_key.setPlaceholderText("مفتاح API (اختياري — يُحفظ مشفّراً محلياً)")
         self.api_key.setText(self._load_api_key())
         layout.addWidget(self.api_key)
 
@@ -116,6 +116,7 @@ class AiTab(QWidget):
 
         btns = QHBoxLayout()
         self.summarize_btn = QPushButton("تلخيص")
+        self.summarize_btn.setObjectName("secondaryBtn")
         self.summarize_btn.setEnabled(False)
         self.summarize_btn.clicked.connect(self._summarize)
         self.ask_btn = QPushButton("اسأل")

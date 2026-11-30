@@ -328,6 +328,7 @@ class SplitTab(QWidget):
         self.worker.start()
 
     def _on_thumbnails_ready(self, images):
+        self.worker = None
         self.all_images = images
         try:
             selected = parse_page_ranges(self.range_input.text(), self.total_pages)
@@ -336,6 +337,7 @@ class SplitTab(QWidget):
         self.page_grid.set_pages(images, selected_indices=selected)
 
     def _on_thumbnails_fail(self, error_msg):
+        self.worker = None
         self.all_images = []
         self.page_grid.setVisible(False)
         self.preview_title.setVisible(False)
@@ -447,6 +449,7 @@ class SplitTab(QWidget):
         self.worker.start()
 
     def _on_success(self, message):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusSuccess")
@@ -455,6 +458,7 @@ class SplitTab(QWidget):
         self.style().polish(self.status_label)
 
     def _on_failure(self, error_msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusError")

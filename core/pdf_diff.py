@@ -21,12 +21,20 @@ class DiffResult:
 
 
 def _page_texts(path: str) -> list[str]:
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"الملف غير موجود: {path}")
+    # pdfminer يحافظ على الترتيب المنطقي للعربية؛ PyMuPDF يعكسه بصرياً
+    try:
+        from core.extract import pdfminer_page_texts
+        texts = pdfminer_page_texts(path)
+        if texts is not None:
+            return texts
+    except Exception:
+        pass
     try:
         import fitz
     except ImportError as e:
         raise DiffError("PyMuPDF غير مثبّت") from e
-    if not os.path.isfile(path):
-        raise FileNotFoundError(f"الملف غير موجود: {path}")
     doc = fitz.open(path)
     try:
         return [(p.get_text("text") or "") for p in doc]
@@ -52,11 +60,20 @@ def compare_pdfs(
     if cancel_check and cancel_check():
         raise DiffError("تم إلغاء العملية")
 
-    # وحّد النص بأسطر مع وسم رقم الصفحة
+    # وحّد النص بأسطر مع وسم رقم الصفحة (بلغتين)
+    try:
+        from ui import i18n
+        arabic = i18n.lang() != "en"
+    except Exception:
+        arabic = True
+
+    def page_label(n: int) -> str:
+        return f"—— صفحة {n} ——" if arabic else f"—— Page {n} ——"
+
     def flatten(pages: list[str]) -> list[str]:
         lines = []
         for i, t in enumerate(pages):
-            lines.append(f"—— صفحة {i + 1} ——")
+            lines.append(page_label(i + 1))
             for line in (t or "").splitlines():
                 lines.append(line)
             lines.append("")
@@ -66,11 +83,13 @@ def compare_pdfs(
     b_lines = flatten(texts_b)
 
     matcher = difflib.SequenceMatcher(None, a_lines, b_lines)
+    direction = "rtl" if arabic else "ltr"
+    heading = "نتيجة المقارنة" if arabic else "Comparison result"
     html_parts = [
         "<html><head><meta charset='utf-8'></head>",
-        "<body style='font-family:Segoe UI,Tahoma,sans-serif;direction:rtl;"
+        f"<body style='font-family:Segoe UI,Tahoma,sans-serif;direction:{direction};"
         "font-size:13px;line-height:1.6;padding:12px;'>",
-        "<h3>نتيجة المقارنة</h3>",
+        f"<h3>{heading}</h3>",
     ]
     added = removed = 0
 

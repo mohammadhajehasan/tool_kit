@@ -106,6 +106,7 @@ class ConvertTab(QWidget):
         self.worker.start()
 
     def _on_success(self, output_path, count):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusSuccess")
@@ -117,6 +118,7 @@ class ConvertTab(QWidget):
         show_toast(self, tr_fmt("تم تحويل {count} صورة إلى PDF", count=count), "success")
 
     def _on_failure(self, error_msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.status_label.setObjectName("statusError")

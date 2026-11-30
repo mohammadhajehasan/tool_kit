@@ -116,6 +116,7 @@ class DiffTab(QWidget):
         self.worker.start()
 
     def _ok(self, result):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.cancel_btn.setEnabled(False)
@@ -133,6 +134,7 @@ class DiffTab(QWidget):
         show_toast(self, tr_text("اكتملت المقارنة"), "success")
 
     def _fail(self, err):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self.cancel_btn.setEnabled(False)

@@ -93,11 +93,19 @@ class Page:
 def load_config() -> dict:
     cfg = dict(DEFAULTS)
     cfg.update(app_settings.load())
+    from core import secret_store
+    cfg["unlimited_ocr_api_key"] = secret_store.unprotect(
+        str(cfg.get("unlimited_ocr_api_key") or ""))
     return cfg
 
 
 def save_config(updates: dict) -> None:
-    app_settings.save(updates)
+    from core import secret_store
+    data = dict(updates)
+    if "unlimited_ocr_api_key" in data:
+        data["unlimited_ocr_api_key"] = secret_store.protect(
+            str(data["unlimited_ocr_api_key"] or ""))
+    app_settings.save(data)
 
 
 def _mode(cfg: dict | None = None) -> str:
@@ -527,21 +535,6 @@ def _register_font(font_path: str) -> str:
     return name
 
 
-def _has_rtl(text: str) -> bool:
-    return any("\u0590" <= ch <= "\u08ff" or "\ufb50" <= ch <= "\ufeff" for ch in text)
-
-
-def _visual(line: str) -> str:
-    """يرتّب السطر بصرياً (يسار→يمين) ليبقى النص المنطقي قابلاً للبحث."""
-    if not line or not _has_rtl(line):
-        return line
-    try:
-        from bidi.algorithm import get_display
-        return get_display(line)
-    except Exception:
-        return line[::-1]
-
-
 def _wrap_lines(text: str, font_name: str, size: float, max_width: float) -> list[str]:
     from reportlab.pdfbase import pdfmetrics
     lines: list[str] = []
@@ -608,13 +601,18 @@ def _overlay_bytes(pages: list[Page], sizes: list[tuple[float, float]],
             avail_w = max(20.0, right - left)
             avail_h = max(12.0, bottom - top)
             size, leading, lines = _fit_block(text, font_name, avail_w, avail_h)
-            c.setFont(font_name, size)
             y = height - top - size
             for line in lines:
                 if y < 6.0:
                     break
                 if line:
-                    c.drawString(left, y, _visual(line))
+                    # طبقة مخفية (render mode 3) بالنص المنطقي كي يبقى
+                    # البحث والنسخ بالعربية صحيحين في قارئات PDF.
+                    tobj = c.beginText(left, y)
+                    tobj.setFont(font_name, size)
+                    tobj.setTextRenderMode(3)
+                    tobj.textOut(line)
+                    c.drawText(tobj)
                 y -= leading
             if not block.bbox:
                 cursor_top = height - y + leading * 0.4

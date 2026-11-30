@@ -18,6 +18,7 @@ a = Analysis(
         'pyexpat', 'xml.parsers.expat',
         'pikepdf', 'PIL', 'PIL.Image', 'pypdf', 'img2pdf', 'pikepdf._core',
         'fitz', 'PySide6.QtSvg', 'pytesseract', 'pdf2docx', 'pdfplumber',
+        'pdfminer.high_level', 'core.secret_store',
         'openpyxl', 'reportlab', 'reportlab.pdfbase.ttfonts',
         'reportlab.pdfgen.canvas', 'bidi', 'bidi.algorithm',
         'docx', 'lxml', 'lxml.etree', 'lxml._elementpath',

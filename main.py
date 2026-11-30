@@ -193,7 +193,7 @@ def run_cli(argv: list[str]) -> int:
             print(f"OK chars={r['chars']}")
             print(f"OUT {os.path.abspath(r['out'])}")
         elif args.images:
-            outdir = args.outdir or stem + "_صور"
+            outdir = args.outdir or stem + "_صور_مستخرجة"
             r = extract_images(args.input, outdir)
             print(f"OK images={r['count']}")
             print(f"DIR {os.path.abspath(r['dir'])}")
@@ -233,8 +233,10 @@ def run_cli(argv: list[str]) -> int:
             from core.ocr import ocr_pdf as tesseract_ocr
             r = tesseract_ocr(args.input, out, lang=args.lang,
                               dpi=int(args.dpi or 200))
-            print(f"OK pages={r['pages']} lang={r['lang']}")
+            print(f"OK pages={r['pages']} lang={r['lang']} chars={r.get('chars', 0)}")
             print(f"OUT {os.path.abspath(r['out'])}")
+            if r.get("out_txt"):
+                print(f"TXT {os.path.abspath(r['out_txt'])}")
 
     return 0
 
@@ -267,7 +269,17 @@ def restart_app():
 def main():
     # CLI إذا وُجدت وسائط (ما عدا --gui القسري)
     if len(sys.argv) > 1:
-        sys.exit(run_cli(sys.argv[1:]))
+        try:
+            sys.exit(run_cli(sys.argv[1:]))
+        except SystemExit:
+            raise
+        except KeyboardInterrupt:
+            print("ERROR: تم إلغاء العملية", file=sys.stderr)
+            sys.exit(130)
+        except Exception as exc:
+            # رسالة نظيفة بدل Traceback كامل لمستخدم الطرفية
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(1)
 
     from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import Qt

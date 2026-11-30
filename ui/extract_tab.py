@@ -131,8 +131,8 @@ class ExtractTab(QWidget):
         if mode == "text":
             out = stem + ".txt"
             return {"mode": "text", **extract_text(self.src_path, out, pages)}
-        out_dir = stem + tr_text("_صور")
-        return {"mode": "images", **extract_images(self.src_path, out_dir)}
+        out_dir = stem + tr_text("_صور_مستخرجة")
+        return {"mode": "images", **extract_images(self.src_path, out_dir, pages=pages)}
 
     def _on_done(self, result):
         self.worker = None

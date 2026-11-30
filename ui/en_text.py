@@ -229,7 +229,7 @@ EN_TEXT = {
     "عالية (200)": "High (200)",
     "طباعة (300)": "Print (300)",
     "مثال: 1-3,5 (فارغ = كل الصفحات)":
-        "e.g. 1-3,5 (empty = all pages)",
+        "e.g. 1-3,5 (empty = all)",
     "⏳ جارٍ التحويل…": "⏳ Converting…",
     "✅ تم تحويل {n} صفحة إلى صور": "✅ Converted {n} pages to images",
     "✅ {n} صورة في: {dir}": "✅ {n} images in: {dir}",
@@ -519,11 +519,41 @@ EN_TEXT = {
     "السلام عليكم، واجهتني هذه المشكلة في التطبيق:\n\n(اشرح ما كنت تفعله)\n\n":
         "Hello, I ran into this problem in the app:\n\n(describe what you were doing)\n\n",
     "--- آخر السجل ---\n": "--- Last log entries ---\n",
+
+    # ================= قفل الميزات / كلمة المرور =================
+    "طلب كلمة مرور": "Password required",
+    "🔒 ميزة مقفلة": "🔒 Locked feature",
+    "أدخل كلمة المرور هنا…": "Enter the password here…",
+    "تأكيد": "Confirm",
+    "يُرجى إدخال كلمة المرور.": "Please enter the password.",
+    "فشل القفل": "Unlock failed",
+    "سيتم إرجاعك إلى الصفحة الرئيسية.": "You will be returned to the main page.",
+    "لقد نفدت المحاولات المسموحة. سيتم إعادتك إلى صفحة ضغط الملفات.":
+        "No attempts left. You will be returned to the compress page.",
+    "الميزة غير مقفلة": "The feature is not locked",
+    "تم فتح القفل بنجاح": "Unlocked successfully",
+    "التعرف الضوئي (OCR)": "Optical character recognition (OCR)",
+    "المساعد الذكي": "AI Assistant",
+    "ضغط Ghostscript": "Ghostscript compression",
+    "Ghostscript غير متاح على هذا الجهاز.\nسيتم استخدام PyMuPDF للضغط (فعّال أيضاً).":
+        "Ghostscript is not available on this device.\nPyMuPDF compression will be used instead (also effective).",
+
+    # ================= الترقيم / مجلدات الإخراج =================
+    "بدون ترقيم": "No page numbers",
+    " (علامة مائية)": " (watermark)",
+    " (ترقيم)": " (page numbers)",
+    "_صور_مستخرجة": "_extracted_images",
+    "مفتاح API (اختياري — يُحفظ مشفّراً محلياً)":
+        "API key (optional — stored encrypted locally)",
 }
 
 
 # قوالب ديناميكية لا يمكن مطابقتها نصياً (أرقام/مسارات داخل الرسالة)
 EN_PATTERNS = [
+    # رسائل قفل الميزات الديناميكية
+    (re.compile(r"^كلمة مرور غير صحيحة\. المحاولات المتبقية: (\d+)$"),
+     r"Incorrect password. Attempts left: \1"),
+
     # أخطاء شائعة من core
     (re.compile(r"^الملف غير موجود: (.+)$", re.S), r"File not found: \1"),
     (re.compile(r"^صيغة غير مدعومة: (.+)$", re.S), r"Unsupported format: \1"),

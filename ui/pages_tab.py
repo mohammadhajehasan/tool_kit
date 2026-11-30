@@ -115,6 +115,8 @@ class PagesTab(QWidget):
     def _on_loaded(self, images):
         self.worker = None
         self.progress.setVisible(False)
+        # أعد إظهار منطقة الإفلات حتى يستطيع المستخدم تحميل ملف آخر
+        self.drop_zone.setVisible(True)
         self.rotations = {}
         self._pixmaps = {}
         self.grid.clear()
@@ -232,6 +234,7 @@ class PagesTab(QWidget):
     def _on_fail(self, err):
         self.worker = None
         self.progress.setVisible(False)
+        self.drop_zone.setVisible(True)
         self.save_btn.setEnabled(True)
         self.status_label.setText(f"❌ {tr_text(err)}")
 

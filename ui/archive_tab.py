@@ -234,6 +234,7 @@ class ArchiveTab(QWidget):
         self.status_label.setText(tr_fmt("⏳  {msg}", msg=tr_text(msg)))
 
     def _on_success(self, results):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
 
@@ -261,6 +262,7 @@ class ArchiveTab(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(ok[0]["dest"]))
 
     def _on_failure(self, error_msg):
+        self.worker = None
         self.progress.setVisible(False)
         self.run_btn.setEnabled(True)
         self._show_status("statusError", tr_fmt("❌  فشلت العملية:\n{error_msg}", error_msg=tr_text(error_msg)))

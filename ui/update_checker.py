@@ -2,6 +2,7 @@
 
 import json
 import ssl
+import warnings
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -85,14 +86,24 @@ class _UpdateSignals(QObject):
     failed = Signal()
 
 
-# خيط Python خلفي واحد مشترك — يُعاد تشغيله كل طلب جديد بآمان
-_EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="update_fetcher")
+# خيط Python خلفي واحد مشترك — يُعاد إنشاؤه تلقائياً بعد الإغلاق
+_EXECUTOR = None
 _signals = _UpdateSignals()
+
+
+def _executor() -> ThreadPoolExecutor:
+    global _EXECUTOR
+    if _EXECUTOR is None:
+        _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="update_fetcher")
+    return _EXECUTOR
 
 
 def close():
     """يُغلِق خيط الفحص الخلفي (يُدعى من MainWindow.closeEvent)."""
-    _EXECUTOR.shutdown(wait=False, cancel_futures=True)
+    global _EXECUTOR
+    if _EXECUTOR is not None:
+        _EXECUTOR.shutdown(wait=False, cancel_futures=True)
+        _EXECUTOR = None
 
 
 def check_for_update(parent=None, notify_uptodate: bool = False):
@@ -115,14 +126,13 @@ def check_for_update(parent=None, notify_uptodate: bool = False):
             show_toast(parent, "تعذر الاتصال بالإنترنت — تأكد من اتصالك ثم أعد المحاولة", "warning")
 
     # افصل أي اتصال سابق كي لا تتراكم الإشارات عند تكرار الفحص
-    try:
-        _signals.got_update.disconnect()
-    except Exception:
-        pass
-    try:
-        _signals.failed.disconnect()
-    except Exception:
-        pass
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for sig in (_signals.got_update, _signals.failed):
+            try:
+                sig.disconnect()
+            except (RuntimeError, TypeError):
+                pass
     _signals.got_update.connect(on_ok, Qt.ConnectionType.QueuedConnection)
     _signals.failed.connect(on_fail, Qt.ConnectionType.QueuedConnection)
 
@@ -133,4 +143,4 @@ def check_for_update(parent=None, notify_uptodate: bool = False):
         except Exception:
             _signals.failed.emit()
 
-    _EXECUTOR.submit(_fetch_and_emit)
+    _executor().submit(_fetch_and_emit)

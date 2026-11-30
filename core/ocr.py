@@ -1,6 +1,6 @@
 """OCR (التعرف الضوئي على الحروف) — يتطلب Tesseract وpytesseract (اختياري).
 
-ينتج PDF قابلاً للبحث والنسخ من صفحات ممسوحة ضوئياً.
+ينتج PDF قابلاً للبحث والنسخ من صفحات ممسوحة ضوئياً + ملف TXT.
 """
 
 import io
@@ -30,11 +30,32 @@ def available() -> bool:
         return False
 
 
+def _text_of_pdf(path: str) -> str:
+    """نص منطقي (عربي سليم) من PDF الناتج — pdfminer أولاً ثم PyMuPDF."""
+    try:
+        from core.extract import pdfminer_page_texts
+        pages = pdfminer_page_texts(path)
+        if pages is not None:
+            return "\n\n".join(p.strip() for p in pages if p.strip())
+    except Exception:
+        pass
+    try:
+        import fitz
+        doc = fitz.open(path)
+        try:
+            return "\n\n".join((p.get_text("text") or "").strip() for p in doc).strip()
+        finally:
+            doc.close()
+    except Exception:
+        return ""
+
+
 def ocr_pdf(src_path: str, output_path: str, lang: str = "ara+eng",
             dpi: int = 200, cancel_check=None) -> dict:
     """
     يبني PDF قابلاً للبحث: كل صفحة تُمسح ضوئياً ثم تُضاف طبقة نص مخفي.
     lang: صيغة Tesseract مثل "ara+eng".
+    يُنتج أيضاً ملف TXT بجانب PDF.
     """
     try:
         import fitz
@@ -75,4 +96,22 @@ def ocr_pdf(src_path: str, output_path: str, lang: str = "ara+eng",
 
     with open(output_path, "wb") as f:
         writer.write(f)
-    return {"out": output_path, "pages": pages, "lang": lang}
+
+    text = _text_of_pdf(output_path)
+    out_txt = os.path.splitext(output_path)[0] + ".txt"
+    try:
+        with open(out_txt, "w", encoding="utf-8") as f:
+            f.write(text)
+    except OSError:
+        out_txt = ""
+
+    return {
+        "out": output_path,
+        "out_pdf": output_path,
+        "out_txt": out_txt,
+        "pages": pages,
+        "lang": lang,
+        "chars": len(text),
+        "pdf_written": True,
+        "warnings": [],
+    }

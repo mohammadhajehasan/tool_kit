@@ -255,7 +255,7 @@ class MainWindow(QMainWindow):
 
         footer_layout.addLayout(footer_buttons)
 
-        footer = QLabel(f"v{APP_VERSION}  •  MIT License")
+        footer = QLabel(f"v{APP_VERSION}  •  AGPLv3")
         footer.setObjectName("versionLabel")
         footer.setAlignment(Qt.AlignCenter)
         footer_layout.addWidget(footer)
@@ -403,7 +403,8 @@ class MainWindow(QMainWindow):
             if key in ("ocr", "ai"):
                 from ui.password_dialog import request_unlock
                 from core.password_lock import is_locked
-                feature_name = {"ocr": "التعرف الضوئي (OCR)", "ai": "المساعد الذكي"}[key]
+                feature_name = {"ocr": tr_text("التعرف الضوئي (OCR)"),
+                                "ai": tr_text("المساعد الذكي")}[key]
                 if is_locked(key):
                     result = request_unlock(key, feature_name=feature_name, parent=self)
                     if result == "locked_out":

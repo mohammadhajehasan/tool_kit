@@ -5,7 +5,7 @@
 ![Build](https://github.com/mohammadhajehasan/tool_kit/actions/workflows/build.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![PySide6](https://img.shields.io/badge/PySide6-6.11-green)
-![Release](https://img.shields.io/badge/Release-v2.1.5-8B5CF6)
+![Release](https://img.shields.io/badge/Release-v2.1.6-8B5CF6)
 ![License](https://img.shields.io/badge/License-AGPLv3-blueviolet)
 
 ## 🖼️ لقطات الشاشة
@@ -50,6 +50,18 @@
 | ⚖️ **مقارنة PDF** | فروقات نصية ملوّنة بين نسختين |
 | 🤖 **مساعد ذكي** | تلخيص وأسئلة محلياً عبر Ollama أو API اختياري + استخراج تلقائي للمستندات الممسوحة عبر Unlimited-OCR |
 | 📦 **فك ضغط الأرشيفات** | ZIP/TAR/7z/RAR مع حماية Zip-Slip وإصلاح أسماء الملفات العربية المشوهة |
+
+## 🆕 ما الجديد في v2.1.6
+
+- **📃 استخراج النص العربي بترتيب منطقي** — أصبح الاستخراج عبر pdfminer بدل PyMuPDF الذي كان يعكس ترتيب العربية، وينطبق ذلك على مقارنة ملفات PDF أيضاً.
+- **📝 TXT مرفق بكل OCR** — ينتج Tesseract الآن ملف TXT بجانب PDF القابل للبحث، ويظهر في الواجهة وسطر الأوامر.
+- **👻 طبقة Unlimited-OCR مخفية فعلاً** — `render mode 3` مع النص المنطقي، فلا تظهر الطبقة فوق الصورة ويبقى البحث والنسخ صحيحين.
+- **🔐 كلمة مرور ثابتة** — `abfahmad123` لميزات OCR والمساعد الذكي وGhostscript، وأُزيل خيار تغييرها من الواجهة.
+- **🖼️ فلتر صفحات استخراج الصور** — أصبح فلتر الصفحات في الواجهة يُمرَّر فعلياً، مع مجلد إخراج مستقل `_صور_مستخرجة` لمنع التصادم مع PDF→صور.
+- **🩹 إصلاح أزرار العمليات المتتالية** — التقسيم والدمج والتحويل والتصدير والمقارنة والأرشيف تُصفّر الـWorker بعد النجاح/الفشل، فلا تتوقف العملية التالية.
+- **🌐 تحسينات إنجليزية** — إصلاح زر «تلخيص» بلا تنسيق، وحقل صفحات PDF→صور المقطوع، وترجمة نوافذ القفل والمقارنة.
+- **🔒 حماية مفاتيح API** — تُشفَّر محلياً عبر Windows DPAPI قبل حفظها.
+- **📜 ترخيص AGPLv3** — تحديث نسخة الترخيص في الواجهة والتذييل و`version.py` لتطابق Ghostscript المضمّن.
 
 ## 🆕 ما الجديد في v2.1.5
 
@@ -225,7 +237,7 @@ python -m PyInstaller PDF_Toolbox.spec --noconfirm --clean
 
 # أو مثبّت ويندوز (يتطلب Inno Setup 6)
 ISCC.exe installer\PDF_Toolbox.iss
-# الناتج: dist/installer/PDF_Toolbox_Setup_v2.1.5.exe
+# الناتج: dist/installer/PDF_Toolbox_Setup_v2.1.6.exe
 ```
 
 ## 🏗️ البنية

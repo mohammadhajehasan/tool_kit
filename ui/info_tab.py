@@ -120,14 +120,19 @@ class InfoTab(QWidget):
         layout.addWidget(AboutCard(
             "🔒",
             "الخصوصية والأمان" if ar else "Privacy & security",
-            ("يعمل التطبيق دون اتصال بالإنترنت في معالجة الملفات. لا تجمع بيانات، "
-             "لا إعلانات، ولا تتبع. ملفاتك لا تغادر جهازك أبداً. الاتصال الوحيد هو "
-             "فحص التحديث (استعلام واحد هادئ عند الإقلاع). كما يحمي فك الضغط من "
-             "مسارات الخروج الخبيثة (Zip-Slip) ويصحح أسماء الملفات العربية المشوهة."
+            ("يعمل التطبيق محلياً ولا يجمع بيانات ولا إعلانات ولا تتبع. لا يحدث اتصال "
+             "بالشبكة إلا في حالتين: فحص التحديث عند الإقلاع، أو استخدامك ميزة "
+             "Unlimited-OCR أو المساعد الذكي بعد ضبط الخادم/المفتاح — حينها يُرسل "
+             "النص أو الصفحات إلى الخادم الذي تختاره أنت. ملفاتك لا تُرسل تلقائياً، "
+             "ومفاتيح API تُحفظ مشفّرة محلياً. كما يحمي فك الضغط من مسارات الخروج "
+             "الخبيثة (Zip-Slip) ويصحح أسماء الملفات العربية المشوهة."
              if ar else
-             "The app processes files fully offline — no data collection, no ads, "
-             "no tracking. Your files never leave your device. The only network "
-             "call is a silent update check at startup."),
+             "The app runs locally with no data collection, ads or tracking. Network "
+             "access happens only for the startup update check, or when you use "
+             "Unlimited-OCR or the AI Assistant after configuring a server/key — "
+             "then the text or pages go to the server you chose. Your files are not "
+             "sent automatically, and API keys are encrypted at rest. Archive "
+             "extraction is also protected against Zip-Slip paths."),
         ))
 
         # بطاقة الميزات الجديدة
@@ -160,12 +165,14 @@ class InfoTab(QWidget):
         vhead = QLabel(f"📜  {'الإصدار والترخيص' if ar else 'Version & license'}")
         vhead.setObjectName("cardTitle")
         vbody = QLabel(
-            (f"الإصدار الحالي: v{APP_VERSION} — مفتوح المصدر برخصة MIT. "
+            (f"الإصدار الحالي: v{APP_VERSION} — كود المشروع الأصلي برخصة MIT، "
+             "وهذه الحزمة تُوزَّع بموجب AGPLv3 لأنها تضم Ghostscript. "
              "للإبلاغ عن مشكلة أو اقتراح ميزة، تواصل مع المطور من تبويب «عن المطور»."
              if ar else
-             f"Current version: v{APP_VERSION} — open source under the MIT license. "
-             "To report a problem or suggest a feature, reach the developer from the "
-             "«Developer» tab."))
+             f"Current version: v{APP_VERSION} — the original project code is MIT, "
+             "and this bundle is distributed under AGPLv3 because it includes "
+             "Ghostscript. To report a problem or suggest a feature, reach the "
+             "developer from the «Developer» tab."))
         vbody.setObjectName("cardBody")
         vbody.setWordWrap(True)
         self.check_btn = QPushButton(tr("check_updates"))
