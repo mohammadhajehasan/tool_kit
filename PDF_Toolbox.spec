@@ -5,7 +5,7 @@ EXCLUDES = [
     'bitsandbytes', 'triton', 'safetensors', 'tensorboard', 'tensorflow',
     'keras', 'jax', 'flax', 'onnx', 'onnxruntime', 'sklearn', 'scipy',
     'pandas', 'matplotlib', 'sympy', 'networkx', 'numba', 'llvmlite',
-    'cv2', 'opencv_python', 'IPython', 'jupyter', 'notebook', 'pytest',
+    'IPython', 'jupyter', 'notebook', 'pytest',
     'sphinx', 'tkinter', 'test', 'unittest',
 ]
 
