@@ -243,18 +243,25 @@ def restart_app():
     """يعيد تشغيل التطبيق (بعد تغيير اللغة مثلاً)."""
     import subprocess
     import sys as _sys
+
     kwargs = {}
     if _sys.platform == "win32":
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+
     try:
         if getattr(sys, "frozen", False):
-            subprocess.Popen([sys.executable], **kwargs)
+            exe_dir = os.path.dirname(sys.executable)
+            subprocess.Popen([sys.executable], cwd=exe_dir, **kwargs)
         else:
-            subprocess.Popen([_sys.executable, os.path.abspath(__file__)], **kwargs)
+            subprocess.Popen([_sys.executable, os.path.abspath(__file__)], cwd=os.path.dirname(os.path.abspath(__file__)), **kwargs)
     except Exception:
         pass
-    from PySide6.QtWidgets import QApplication
-    QApplication.instance().quit()
+
+    app = QApplication.instance()
+    if app is not None:
+        app.quit()
+    else:
+        os._exit(0)
 
 
 def main():

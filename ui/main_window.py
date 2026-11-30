@@ -395,7 +395,7 @@ class MainWindow(QMainWindow):
     # ---------- التنقل ----------
     def _on_sidebar_changed(self, row):
         """ينتقل إلى التبويب المرتبط بالصف — صفوف الأقسام (بلا مفتاح) تُتجاهل."""
-        self._current_row = row
+        prev_row = getattr(self, "_current_row", self._tool_rows.get("compress", 0))
         item = self.sidebar.item(row)
         key = item.data(Qt.UserRole) if item else None
         if key and key in self._tab_index:
@@ -408,14 +408,19 @@ class MainWindow(QMainWindow):
                     result = request_unlock(key, feature_name=feature_name, parent=self)
                     if result == "locked_out":
                         # إعادة إلى صفحة ضغط الملفات بعد نفاد المحاولات
+                        self.sidebar.blockSignals(True)
                         self.sidebar.setCurrentRow(self._tool_rows["compress"])
+                        self.sidebar.blockSignals(False)
+                        self._current_row = self._tool_rows["compress"]
+                        self.stack.setCurrentIndex(self._tab_index["compress"])
                         return
                     if not result:
                         # تم الإلغاء — إعادة التحديد السابق
                         self.sidebar.blockSignals(True)
-                        self.sidebar.setCurrentRow(self._current_row or self._tool_rows["compress"])
+                        self.sidebar.setCurrentRow(prev_row)
                         self.sidebar.blockSignals(False)
                         return
+            self._current_row = row
             self.stack.setCurrentIndex(self._tab_index[key])
 
     def closeEvent(self, event):
