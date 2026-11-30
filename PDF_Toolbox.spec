@@ -15,6 +15,7 @@ a = Analysis(
     binaries=[],
     datas=[('resources', 'resources')],
     hiddenimports=[
+        'pyexpat', 'xml.parsers.expat',
         'pikepdf', 'PIL', 'PIL.Image', 'pypdf', 'img2pdf', 'pikepdf._core',
         'fitz', 'PySide6.QtSvg', 'pytesseract', 'pdf2docx', 'pdfplumber',
         'openpyxl', 'reportlab', 'reportlab.pdfbase.ttfonts',
@@ -31,6 +32,7 @@ a = Analysis(
     optimize=0,
 )
 pyz = PYZ(a.pure)
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -41,7 +43,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=False,  # UPX compression inflates exe for GUI/large DLL apps
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,
@@ -51,15 +53,4 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=['resources\\icons\\app.ico'],
-)
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    name='PDF_Toolbox',
-    doorstop=False,
 )
